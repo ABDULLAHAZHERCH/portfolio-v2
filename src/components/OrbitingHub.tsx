@@ -252,7 +252,7 @@ export default function OrbitingHub() {
 
                   {/* Desktop Focused vertical stack switcher (CSS hidden on mobile) */}
                   <div className="hidden w-full justify-center md:flex">
-                    <AnimatePresence>
+                    <AnimatePresence mode="popLayout">
                       {isFocused && (
                         <m.nav
                           key="focused-dock"
@@ -269,8 +269,18 @@ export default function OrbitingHub() {
                           }
                           exit={
                             prefersReducedMotion
-                              ? { opacity: 0 }
-                              : { opacity: 0, y: 10 }
+                              ? {
+                                  opacity: 0,
+                                  transition: reducedFadeTransition,
+                                }
+                              : {
+                                  opacity: 0,
+                                  y: 8,
+                                  transition: {
+                                    duration: 0.16,
+                                    ease: "easeOut",
+                                  },
+                                }
                           }
                           transition={
                             prefersReducedMotion
