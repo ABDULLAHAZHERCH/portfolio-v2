@@ -62,28 +62,73 @@ export default function ContactPanel() {
   }, []);
 
   return (
-    <div className="relative flex flex-col gap-6">
+    <div className="relative flex flex-col gap-4 sm:gap-6">
       {/* Bio summary from data file */}
       {identity.summary && (
-        <p className="max-w-2xl text-sm leading-relaxed text-muted">
+        <p className="max-w-2xl text-xs leading-relaxed text-muted sm:text-sm">
           {identity.summary}
         </p>
       )}
 
-      {/* Direct email card with 1-click copy */}
+      {/* Compact Profiles & Links row (inline chips on mobile, editorial cards on sm+) */}
+      {contact.links.length > 0 && (
+        <section
+          aria-labelledby="contact-links-heading"
+          className="flex flex-col gap-2 sm:gap-3"
+        >
+          <h3
+            id="contact-links-heading"
+            className="font-mono text-[11px] uppercase tracking-wider text-muted sm:text-xs"
+          >
+            Links
+          </h3>
+
+          <div className="flex flex-wrap gap-2 sm:grid sm:grid-cols-3 sm:gap-3">
+            {contact.links.map((link) => (
+              <a
+                key={link.label}
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative inline-flex min-w-0 flex-1 basis-[calc(33%-0.5rem)] items-center justify-between gap-1.5 rounded-xl border-hairline bg-bg px-3 py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface sm:flex sm:gap-3 sm:px-4 sm:py-3.5"
+              >
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 rounded-[inherit] border border-accent/45 bg-surface-elevated/70 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
+                />
+                <div className="relative min-w-0">
+                  <p className="truncate font-display text-xs font-bold tracking-tight text-foreground sm:text-sm">
+                    {link.label}
+                  </p>
+                  <p className="hidden truncate font-mono text-[11px] text-muted sm:block">
+                    {link.url.replace(/^https?:\/\/(www\.)?/, "")}
+                  </p>
+                </div>
+                <ArrowUpRight
+                  aria-hidden
+                  className="relative size-3.5 shrink-0 text-accent transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 sm:size-4 sm:text-muted sm:group-hover:text-accent"
+                  strokeWidth={1.7}
+                />
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Direct email card — sleek single row on mobile & desktop */}
       {contact.email && (
-        <div className="flex flex-col gap-3 rounded-xl border-hairline bg-bg p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-          <div className="flex min-w-0 items-center gap-3.5">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border-hairline bg-surface-elevated text-accent">
-              <Mail aria-hidden className="size-4" strokeWidth={1.6} />
+        <div className="flex items-center justify-between gap-2.5 rounded-xl border-hairline bg-bg p-3 sm:gap-3 sm:p-5">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border-hairline bg-surface-elevated text-accent sm:size-10">
+              <Mail aria-hidden className="size-3.5 sm:size-4" strokeWidth={1.6} />
             </span>
             <div className="min-w-0">
-              <p className="font-mono text-[11px] uppercase tracking-wider text-muted">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-muted sm:text-[11px]">
                 Email
               </p>
               <a
                 href={`mailto:${contact.email}`}
-                className="block break-all font-mono text-xs text-foreground underline-offset-4 hover:text-accent hover:underline sm:text-sm"
+                className="block truncate font-mono text-xs text-foreground underline-offset-4 hover:text-accent hover:underline sm:text-sm"
               >
                 {contact.email}
               </a>
@@ -94,7 +139,7 @@ export default function ContactPanel() {
             type="button"
             onClick={copyEmail}
             aria-label={`Copy ${contact.email} to clipboard`}
-            className={`group relative inline-flex min-h-10 w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg px-3.5 py-2 font-mono text-xs transition-transform duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:min-h-0 sm:w-auto ${
+            className={`group relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 font-mono text-[11px] transition-transform duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:gap-2 sm:px-3.5 sm:py-2 sm:text-xs ${
               copied
                 ? "border border-accent/50 bg-accent/15 font-medium text-accent"
                 : "border-hairline bg-surface-elevated text-foreground"
@@ -120,24 +165,32 @@ export default function ContactPanel() {
                   className="relative size-3.5 text-muted group-hover:text-accent"
                   strokeWidth={1.6}
                 />
-                <span className="relative">Copy email</span>
+                <span className="relative sm:hidden">Copy</span>
+                <span className="relative hidden sm:inline">Copy email</span>
               </>
             )}
           </button>
         </div>
       )}
 
-      {/* Resume download card */}
-      <div className="flex flex-col gap-3 rounded-xl border-hairline bg-bg p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-        <div className="flex min-w-0 items-center gap-3.5">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border-hairline bg-surface-elevated text-accent">
-            <FileText aria-hidden className="size-4" strokeWidth={1.6} />
+      {/* Resume download card — compact single row on mobile & desktop */}
+      <div className="flex items-center justify-between gap-2.5 rounded-xl border-hairline bg-bg p-3 sm:gap-3 sm:p-5">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border-hairline bg-surface-elevated text-accent sm:size-10">
+            <FileText
+              aria-hidden
+              className="size-3.5 sm:size-4"
+              strokeWidth={1.6}
+            />
           </span>
           <div className="min-w-0">
-            <p className="font-mono text-[11px] uppercase tracking-wider text-muted">
+            <p className="font-mono text-[10px] uppercase tracking-wider text-muted sm:text-[11px]">
               Resume
             </p>
-            <p className="truncate font-mono text-xs text-foreground sm:text-sm">
+            <p className="truncate font-mono text-xs text-foreground sm:hidden">
+              PDF Resume
+            </p>
+            <p className="hidden truncate font-mono text-sm text-foreground sm:block">
               {RESUME_FILENAME}
             </p>
           </div>
@@ -146,7 +199,7 @@ export default function ContactPanel() {
         <a
           href={RESUME_PATH}
           download={RESUME_FILENAME}
-          className="group relative inline-flex min-h-10 w-full shrink-0 items-center justify-center gap-2 rounded-lg border border-accent bg-accent px-4 py-2 font-mono text-xs font-medium text-bg transition-transform duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:min-h-0 sm:w-auto"
+          className="group relative inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-accent bg-accent px-3 py-1.5 font-mono text-[11px] font-medium text-bg transition-transform duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:gap-2 sm:px-4 sm:py-2 sm:text-xs"
         >
           <span
             aria-hidden
@@ -157,39 +210,50 @@ export default function ContactPanel() {
             className="relative size-3.5 transition-transform duration-200 group-hover:translate-y-0.5"
             strokeWidth={2}
           />
-          <span className="relative">Download Resume</span>
+          <span className="relative sm:hidden">Download</span>
+          <span className="relative hidden sm:inline">Download Resume</span>
         </a>
       </div>
 
-      {/* Location & Phone */}
+      {/* Location & Phone — compact grid */}
       {(contact.location || contact.phone) && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-4">
           {contact.location && (
-            <div className="flex min-w-0 items-center gap-3.5 rounded-xl border-hairline bg-bg p-4">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border-hairline bg-surface-elevated text-accent">
-                <MapPin aria-hidden className="size-4" strokeWidth={1.6} />
+            <div className="flex min-w-0 items-center gap-2.5 rounded-xl border-hairline bg-bg p-3 sm:gap-3.5 sm:p-4">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border-hairline bg-surface-elevated text-accent sm:size-9">
+                <MapPin
+                  aria-hidden
+                  className="size-3.5 sm:size-4"
+                  strokeWidth={1.6}
+                />
               </span>
               <div className="min-w-0">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-muted">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-muted sm:text-[11px]">
                   Location
                 </p>
-                <p className="text-sm text-foreground">{contact.location}</p>
+                <p className="truncate text-xs text-foreground sm:text-sm">
+                  {contact.location}
+                </p>
               </div>
             </div>
           )}
 
           {contact.phone && (
-            <div className="flex min-w-0 items-center gap-3.5 rounded-xl border-hairline bg-bg p-4">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border-hairline bg-surface-elevated text-accent">
-                <Phone aria-hidden className="size-4" strokeWidth={1.6} />
+            <div className="flex min-w-0 items-center gap-2.5 rounded-xl border-hairline bg-bg p-3 sm:gap-3.5 sm:p-4">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border-hairline bg-surface-elevated text-accent sm:size-9">
+                <Phone
+                  aria-hidden
+                  className="size-3.5 sm:size-4"
+                  strokeWidth={1.6}
+                />
               </span>
               <div className="min-w-0">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-muted">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-muted sm:text-[11px]">
                   Phone
                 </p>
                 <a
                   href={`tel:${contact.phone.replace(/\s+/g, "")}`}
-                  className="block font-mono text-sm text-foreground underline-offset-4 hover:text-accent hover:underline"
+                  className="block truncate font-mono text-xs text-foreground underline-offset-4 hover:text-accent hover:underline sm:text-sm"
                 >
                   {contact.phone}
                 </a>
@@ -197,51 +261,6 @@ export default function ContactPanel() {
             </div>
           )}
         </div>
-      )}
-
-      {/* Profiles & Links */}
-      {contact.links.length > 0 && (
-        <section
-          aria-labelledby="contact-links-heading"
-          className="flex flex-col gap-3"
-        >
-          <h3
-            id="contact-links-heading"
-            className="font-mono text-xs uppercase tracking-wider text-muted"
-          >
-            Links
-          </h3>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {contact.links.map((link) => (
-              <a
-                key={link.label}
-                href={link.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group relative flex min-w-0 items-center justify-between gap-3 rounded-xl border-hairline bg-bg px-4 py-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-              >
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute inset-0 rounded-[inherit] border border-accent/45 bg-surface-elevated/70 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
-                />
-                <div className="relative min-w-0">
-                  <p className="font-display text-sm font-bold tracking-tight text-foreground">
-                    {link.label}
-                  </p>
-                  <p className="truncate font-mono text-[11px] text-muted">
-                    {link.url.replace(/^https?:\/\/(www\.)?/, "")}
-                  </p>
-                </div>
-                <ArrowUpRight
-                  aria-hidden
-                  className="relative size-4 shrink-0 text-muted transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
-                  strokeWidth={1.6}
-                />
-              </a>
-            ))}
-          </div>
-        </section>
       )}
 
       {/* Toast feedback portaled to body so overflow-hidden panels never clip it */}

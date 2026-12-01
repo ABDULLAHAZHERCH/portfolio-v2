@@ -78,8 +78,8 @@ export const abdullahAzherChaudhary = {
         url: "https://www.linkedin.com/in/abdullah-azher-chaudhary-a94976260",
       },
       {
-        label: "Portfolio",
-        url: "https://abdullahch.vercel.app",
+        label: "Linktree",
+        url: "https://linktr.ee/abdullahazherchaudhary",
       },
     ] satisfies Link[],
   },

@@ -176,16 +176,16 @@ export default function OrbitingHub() {
             <div
               className={
                 isFocused
-                  ? "relative z-10 min-h-dvh w-full px-4 pb-10 pt-14 sm:px-6 sm:pb-12 sm:pt-16 md:flex md:h-dvh md:min-h-0 md:items-stretch md:gap-6 md:overflow-hidden md:p-6 lg:gap-8 lg:p-8"
-                  : "relative z-10 min-h-dvh w-full px-4 pb-10 pt-14 sm:px-6 sm:pb-12 sm:pt-16 md:flex md:h-dvh md:min-h-0 md:items-center md:justify-center md:overflow-hidden md:p-0"
+                  ? "relative z-10 min-h-dvh w-full px-3.5 pb-8 pt-12 sm:px-6 sm:pb-12 sm:pt-14 md:flex md:h-dvh md:min-h-0 md:items-stretch md:gap-6 md:overflow-hidden md:p-6 lg:gap-8 lg:p-8"
+                  : "relative z-10 min-h-dvh w-full px-3.5 pb-8 pt-12 sm:px-6 sm:pb-12 sm:pt-14 md:flex md:h-dvh md:min-h-0 md:items-center md:justify-center md:overflow-hidden md:p-0"
               }
             >
-              {/* Top-right Resume HUD button: always visible on mobile; on desktop visible only in Hub state */}
+              {/* Top-right Resume HUD button: compact on mobile; on desktop visible only in Hub state */}
               <div
                 className={
                   isFocused
-                    ? "absolute right-4 top-4 z-30 md:hidden"
-                    : "absolute right-4 top-4 z-40 md:right-6 md:top-6 lg:right-8 lg:top-8"
+                    ? "absolute right-3.5 top-3.5 z-30 md:hidden"
+                    : "absolute right-3.5 top-3.5 z-40 md:right-6 md:top-6 lg:right-8 lg:top-8"
                 }
               >
                 <ResumeHudButton />
@@ -393,7 +393,7 @@ function ResumeHudButton() {
     <a
       href={RESUME_PATH}
       download={RESUME_FILENAME}
-      className="group relative inline-flex h-9 items-center gap-1.5 rounded-full border border-accent/40 bg-surface-elevated/95 px-3.5 font-mono text-xs font-medium text-foreground transition-transform duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg md:h-10 md:gap-2 md:px-4"
+      className="group relative inline-flex h-8 items-center gap-1.5 rounded-full border border-accent/40 bg-surface-elevated/95 px-3 font-mono text-[11px] font-medium text-foreground transition-transform duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg md:h-10 md:gap-2 md:px-4 md:text-xs"
     >
       <span
         aria-hidden
@@ -747,9 +747,25 @@ function MobileSectionList({
   onToggle: (id: SectionId) => void;
   reducedMotion: boolean;
 }) {
+  const itemRefs = useRef<Partial<Record<SectionId, HTMLLIElement | null>>>({});
+
+  // Keep newly opened mobile section header smoothly visible in viewport when switching cards.
+  useEffect(() => {
+    if (!active || isDesktop) return;
+    const el = itemRefs.current[active];
+    if (!el) return;
+    const timer = window.setTimeout(() => {
+      el.scrollIntoView({
+        behavior: reducedMotion ? "auto" : "smooth",
+        block: "nearest",
+      });
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, [active, isDesktop, reducedMotion]);
+
   return (
-    <nav aria-label="Sections" className="mt-6 md:hidden">
-      <ul className="flex flex-col gap-4">
+    <nav aria-label="Sections" className="mt-5 md:hidden">
+      <ul className="flex flex-col gap-3">
         {SECTIONS.map((s, i) => {
           const open = active === s.id && !isDesktop;
           const Icon = s.icon;
@@ -759,6 +775,9 @@ function MobileSectionList({
           return (
             <m.li
               key={s.id}
+              ref={(el) => {
+                itemRefs.current[s.id] = el;
+              }}
               layout={reducedMotion ? false : "position"}
               layoutDependency={active}
               className="relative"
@@ -766,11 +785,12 @@ function MobileSectionList({
               {!open && (
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute inset-x-2 -bottom-1.5 top-2 rounded-2xl border border-border/75 bg-bg"
+                  className="pointer-events-none absolute inset-x-2 -bottom-1 top-1.5 rounded-2xl border border-border/75 bg-bg"
                 />
               )}
+              {/* overflow-clip keeps rounded corners while allowing sticky collapse header when open */}
               <div
-                className={`relative overflow-hidden rounded-2xl border bg-surface ${
+                className={`relative overflow-clip rounded-2xl border bg-surface ${
                   open ? "border-accent/55" : "border-border"
                 }`}
               >
@@ -780,7 +800,11 @@ function MobileSectionList({
                   aria-expanded={open}
                   aria-controls={bodyId}
                   onClick={() => onToggle(s.id)}
-                  className="group relative flex w-full cursor-pointer items-center gap-3 rounded-2xl px-3.5 py-3.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent sm:px-4 sm:py-4"
+                  className={`group flex w-full cursor-pointer items-center gap-2.5 px-3.5 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent sm:gap-3 sm:px-4 sm:py-3.5 ${
+                    open
+                      ? "sticky top-0 z-20 rounded-t-2xl border-b border-border bg-surface"
+                      : "relative rounded-2xl"
+                  }`}
                 >
                   <span
                     aria-hidden
@@ -806,20 +830,25 @@ function MobileSectionList({
                       </span>
                     )}
                   </span>
-                  <m.span
-                    initial={false}
-                    animate={{ rotate: open ? 180 : 0 }}
-                    transition={{ duration: 0.25 }}
-                    className={`relative shrink-0 ${
-                      open ? "text-accent" : "text-muted"
-                    }`}
-                  >
-                    <ChevronDown
-                      aria-hidden
-                      className="size-4"
-                      strokeWidth={1.6}
-                    />
-                  </m.span>
+                  <span className="relative inline-flex shrink-0 items-center gap-1.5">
+                    {open && (
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-muted">
+                        Close
+                      </span>
+                    )}
+                    <m.span
+                      initial={false}
+                      animate={{ rotate: open ? 180 : 0 }}
+                      transition={{ duration: 0.22 }}
+                      className={open ? "text-accent" : "text-muted"}
+                    >
+                      <ChevronDown
+                        aria-hidden
+                        className="size-4"
+                        strokeWidth={1.6}
+                      />
+                    </m.span>
+                  </span>
                 </button>
                 <AnimatePresence initial={false}>
                   {open && (
@@ -849,11 +878,11 @@ function MobileSectionList({
                       transition={
                         reducedMotion
                           ? reducedFadeTransition
-                          : { duration: 0.3, ease: [0.22, 1, 0.36, 1] }
+                          : { duration: 0.28, ease: [0.22, 1, 0.36, 1] }
                       }
-                      className="overflow-hidden border-t border-border"
+                      className="overflow-hidden"
                     >
-                      <div className="px-3.5 py-4 sm:px-4 sm:py-5">
+                      <div className="px-3 py-3.5 sm:px-4 sm:py-5">
                         <PanelContent id={s.id} />
                       </div>
                     </m.div>
